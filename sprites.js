@@ -12,32 +12,37 @@ cv.width = 144; cv.height = 162; // ضعف مقاس العرض علشان الص
 cv.style.imageRendering = 'auto';
 
 // تقطيع الوقفة لأجزاء علشان الإيدين والرجلين يتحركوا من المفاصل
-let parts = null;
+const cache = {};
 const SHAPES = {
   armL: [[14,66],[4,68],[0,75],[0,118],[14,118],[12,100],[14,78]],
   armR: [[51,66],[61,68],[65,75],[65,118],[51,118],[53,100],[51,78]],
   legL: [[14,102],[32.5,102],[32.5,151],[6,151],[8,136],[14,128]],
   legR: [[32.5,102],[51,102],[51,128],[57,136],[59,151],[32.5,151]]
 };
-function makeParts() {
-  const img = I.idle, path = (c, pts) => { pts.forEach(([x, y]) => c.lineTo(x, y)); c.closePath(); };
+function makeParts(img) {
+  // نفس نقط التقطيع، متظبطة على مقاس كل لبس
+  const sx = img.width / 65, sy = img.height / 151;
+  const path = (c, pts) => { pts.forEach(([x, y]) => c.lineTo(x * sx, y * sy)); c.closePath(); };
   const layer = draw => { const c = document.createElement('canvas'); c.width = img.width; c.height = img.height; draw(c.getContext('2d')); return c; };
-  parts = {};
+  const parts = {};
   for (const k in SHAPES) parts[k] = layer(c => { c.beginPath(); path(c, SHAPES[k]); c.clip(); c.drawImage(img, 0, 0); });
   parts.body = layer(c => {
     c.drawImage(img, 0, 0); c.globalCompositeOperation = 'destination-out';
     for (const k in SHAPES) { c.beginPath(); path(c, SHAPES[k]); c.fill(); }
   });
+  return parts;
 }
-function drawRig(ctx, pose, s) {
-  if (!parts) makeParts();
+function drawRig(ctx, pose, s, name) {
+  const img = I[name], parts = cache[name] || (cache[name] = makeParts(img));
+  const sx = img.width / 65, sy = img.height / 151;
   const t = pose.phase || 0, step = pose.walk ? Math.sin(t) : 0;
   const bob = pose.walk ? -Math.abs(Math.cos(t)) * 2 : 0;
   const part = (img, px, py, angle, dy) => {
+    px *= sx; py *= sy;
     ctx.save(); ctx.translate(px, py + dy); ctx.rotate(angle); ctx.drawImage(img, -px, -py); ctx.restore();
   };
   ctx.save();
-  ctx.translate((ctx.canvas.width - 65 * s) / 2, ctx.canvas.height - 151 * s); ctx.scale(s, s);
+  ctx.translate((ctx.canvas.width - img.width * s) / 2, ctx.canvas.height - img.height * s); ctx.scale(s, s);
   part(parts.legL, 24, 106, step * 0.14, -Math.max(0, step) * 7);
   part(parts.legR, 41, 106, step * 0.14, -Math.max(0, -step) * 7);
   part(parts.body, 32, 106, step * 0.02, bob);
@@ -64,10 +69,11 @@ window.AgamoArt.drawPerson = (ctx, outfit, pose = {}) => {
   else if (basic && pose.armsUp) k = 'wave';
   else if (basic && pose.talk) k = 'talk';
   else if (basic && pose.blink) k = 'blink';
-  if (basic && (pose.walk || pose.armsUp) && !pose.jump && mode !== 'pushups' && pose.prop !== 'laptop' && I.idle.complete) {
+  const rigName = basic ? 'idle' : outfit;
+  if (I[rigName] && (pose.walk || pose.armsUp) && !pose.jump && mode !== 'pushups' && pose.prop !== 'laptop' && I[rigName].width) {
     ctx.save();
     if (pose.facing === -1) { ctx.translate(w, 0); ctx.scale(-1, 1); }
-    drawRig(ctx, pose, h / 156);
+    drawRig(ctx, pose, h / 156, rigName);
     ctx.restore();
     return;
   }

@@ -109,6 +109,26 @@
     }, 60000);
   }, 15000);
 
+  // تذكير: لو الجهاز متساب 10 دقايق، وقايمة المهام كل ساعة
+  let lastNag = 0, lastList = Date.now();
+  const tell = txt => {
+    add(txt);
+    document.getElementById('bubble-text').style.whiteSpace = 'pre-wrap';
+    window.AgamoSay(txt, 15000);
+  };
+  window.agamoAPI && window.agamoAPI.on('idle-time', sec => {
+    const st = window.AgamoState;
+    if (sec < 600 || st.mode === 'sleep' || Date.now() - lastNag < 600000) return;
+    lastNag = Date.now(); st.pendingAction = null;
+    tell(open().length ? `سايب اللاب ومش بتعمل حاجة؟ 👀 ركز على مهامك، أولها "${open()[0].text}"` : 'سايب اللاب ومش بتعمل حاجة؟ 👀 ركز، وقولّي مهامك');
+  });
+  setInterval(() => {
+    const st = window.AgamoState;
+    if (Date.now() - lastList < 3600000 || !open().length || st.pendingAction || st.mode === 'sleep') return;
+    lastList = Date.now();
+    tell('⏰ فاكر مهامك؟\n' + list());
+  }, 30000);
+
   add('أهلاً! قولّي مهامك كده: مهمة أذاكر React');
   const btn = document.createElement('button');
   btn.className = 'px-btn'; btn.textContent = '🗨️ شات ومهام';

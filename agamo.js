@@ -148,7 +148,7 @@
 
   function setMode(m) {
     state.mode = m;
-    state.stateTimer = m === 'dance' ? 3500 : m === 'pushups' ? 4000 : 0;
+    state.stateTimer = m === 'focus' ? 25 * 60 * 1000 : m === 'dance' ? 3500 : m === 'pushups' ? 4000 : 0;
     if (m === 'dance') say('Aura +1000 🕺');
     if (m === 'pushups') say('1... 2... 3... 4... 5! 💪');
     if (m === 'sleep') say('Zzz...');
