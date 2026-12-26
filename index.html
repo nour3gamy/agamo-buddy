@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Agamo Desktop Buddy</title>
+<style>
+  * { box-sizing: border-box; user-select: none; }
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100%;
+    overflow: hidden; background: transparent;
+    font-family: Consolas, Menlo, monospace;
+  }
+  canvas { image-rendering: pixelated; }
+
+  /* Scene layers */
+  #scene-bg { position: fixed; inset: 0; pointer-events: none; z-index: 1; }
+  .snow-layer {
+    position: fixed; inset: -100px 0 0 0; pointer-events: none;
+    background-image: radial-gradient(2px 2px at 20px 30px, #fff, transparent),
+                      radial-gradient(2px 2px at 80px 90px, #fff, transparent),
+                      radial-gradient(2px 2px at 140px 40px, #fff, transparent);
+    background-size: 180px 180px;
+    animation: snowFall 9s linear infinite;
+  }
+  .snow-layer.fast { animation-duration: 5.5s; opacity: 0.7; }
+  @keyframes snowFall {
+    from { transform: translate3d(0, 0, 0); }
+    to { transform: translate3d(30px, 180px, 0); }
+  }
+  .rain-layer {
+    position: fixed; inset: -120px -40px 0 -40px; pointer-events: none;
+    transform: skewX(-9deg);
+    background-image: linear-gradient(transparent 75%, rgba(160,210,255,0.65) 100%);
+    background-size: 28px 60px;
+    animation: rainFall 0.45s linear infinite;
+  }
+  @keyframes rainFall {
+    from { transform: skewX(-9deg) translate3d(0, 0, 0); }
+    to { transform: skewX(-9deg) translate3d(0, 60px, 0); }
+  }
+
+  /* Top tab */
+  #panel-tab {
+    position: fixed; top: 0; left: 50%; transform: translateX(-50%);
+    background: #101827; color: #f8fafc;
+    border: 2px solid #000; border-top: none;
+    box-shadow: 0 3px 0 #000;
+    padding: 3px 10px; font-size: 12px; font-weight: bold;
+    cursor: pointer; opacity: 0.55; transition: opacity 0.15s;
+    z-index: 50; display: flex; align-items: center; gap: 6px;
+  }
+  #panel-tab:hover { opacity: 1; }
+  #panel-tab .dot { width: 7px; height: 7px; background: #ef4444; border-radius: 50%; display: none; }
+
+  /* Drop-down pixel panel */
+  #panel {
+    position: fixed; top: 28px; left: 50%; transform: translateX(-50%);
+    width: 390px; max-height: 82vh; overflow-y: auto;
+    background: #0f172a; color: #f8fafc;
+    border: 3px solid #000; box-shadow: 6px 6px 0 #000;
+    padding: 12px; z-index: 60; display: none;
+  }
+  #panel.open { display: block; }
+  .panel-header { display: flex; align-items: center; gap: 10px; border-bottom: 2px solid #334155; padding-bottom: 8px; margin-bottom: 8px; }
+  .tabs { display: flex; gap: 4px; margin-bottom: 10px; }
+  .tab-btn {
+    flex: 1; padding: 5px; background: #1e293b; color: #cbd5e1;
+    border: 2px solid #000; cursor: pointer; font-family: inherit; font-weight: bold; font-size: 11px;
+  }
+  .tab-btn.active { background: #f28a2e; color: #000; }
+  .btn-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+  .px-btn {
+    background: #1e293b; color: #f8fafc; border: 2px solid #000;
+    box-shadow: 2px 2px 0 #000; padding: 6px 8px; cursor: pointer;
+    font-family: inherit; font-size: 11px; font-weight: bold;
+  }
+  .px-btn:hover { background: #334155; }
+  .px-btn.active { background: #f28a2e; color: #000; }
+  .chip { display: inline-block; background: #1e293b; border: 1px solid #475569; padding: 2px 6px; font-size: 10px; margin-right: 4px; }
+
+  /* Entities */
+  #house-wrap { position: fixed; bottom: 0; left: 24px; width: 120px; height: 112px; z-index: 10; cursor: pointer; }
+  #house-canvas { width: 120px; height: 112px; }
+
+  #agamo-wrap { position: fixed; bottom: 0; left: 240px; width: 72px; height: 81px; z-index: 20; cursor: grab; }
+  #agamo-wrap:active { cursor: grabbing; }
+  #agamo-canvas { width: 72px; height: 81px; }
+
+  /* Speech bubble */
+  #bubble {
+    position: fixed; z-index: 30; max-width: 240px;
+    background: #fffbeb; color: #111827;
+    border: 3px solid #000; box-shadow: 4px 4px 0 #000;
+    padding: 7px 10px; font-size: 12px; font-weight: bold;
+    display: none; pointer-events: auto;
+  }
+  #bubble-actions { margin-top: 6px; display: none; gap: 6px; }
+  #bubble-actions button {
+    background: #f28a2e; border: 2px solid #000; padding: 2px 8px;
+    font-family: inherit; font-weight: bold; cursor: pointer; font-size: 11px;
+  }
+
+  /* Food tray */
+  #food-tray {
+    position: fixed; bottom: 118px; left: 50%; transform: translateX(-50%);
+    background: #0f172a; border: 3px solid #000; box-shadow: 4px 4px 0 #000;
+    padding: 8px 12px; display: none; gap: 10px; z-index: 40; font-size: 24px;
+  }
+  .food-item { cursor: pointer; transition: transform 0.1s; }
+  .food-item:hover { transform: scale(1.25); }
+
+  /* Toast pop-up */
+  #toast {
+    position: fixed; top: 44px; right: 20px; z-index: 70;
+    background: #fef08a; color: #000; border: 3px solid #000;
+    box-shadow: 4px 4px 0 #000; padding: 8px 12px;
+    font-weight: bold; font-size: 12px; display: none;
+  }
+
+  /* Coffee game cup */
+  .coffee-drop { position: fixed; font-size: 22px; z-index: 25; pointer-events: none; }
+</style>
+</head>
+<body>
+  <div id="scene-bg"></div>
+
+  <div id="panel-tab">
+    <span id="tab-name">AGAMO</span>
+    <span class="dot" id="tab-dot"></span>
+  </div>
+
+  <div id="panel">
+    <div class="panel-header">
+      <canvas id="portrait-canvas" width="48" height="48" style="width:48px;height:48px;border:2px solid #000;background:#f28a2e;"></canvas>
+      <div style="flex:1;">
+        <div style="font-size:15px;font-weight:bold;">AGAMO <span id="lvl-badge" style="color:#facc15;font-size:11px;">LVL 1 • NPC</span></div>
+        <div style="font-size:12px;">Aura Today: <strong id="aura-today">0</strong> | Total: <span id="aura-total">0</span></div>
+        <div style="margin-top:4px;">
+          <span class="chip" id="chip-mood">Hyped</span>
+          <span class="chip" id="chip-outfit">auto</span>
+          <span class="chip" id="chip-weather">Alexandria</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="actions">Actions</button>
+      <button class="tab-btn" data-tab="style">Style</button>
+      <button class="tab-btn" data-tab="weather">Weather</button>
+      <button class="tab-btn" data-tab="settings">Settings</button>
+    </div>
+
+    <div id="tab-actions" class="tab-pane">
+      <div class="btn-grid">
+        <button class="px-btn" id="btn-talk">💬 Talk</button>
+        <button class="px-btn" id="btn-joke">😂 Joke</button>
+        <button class="px-btn" id="btn-dance">🕺 Dance</button>
+        <button class="px-btn" id="btn-pushups">💪 Push-ups</button>
+        <button class="px-btn" id="btn-feed">🌯 Feed</button>
+        <button class="px-btn" id="btn-game">☕ Coffee Game</button>
+        <button class="px-btn" id="btn-focus">⏱ Focus 25m</button>
+        <button class="px-btn" id="btn-sleep">😴 Nap</button>
+      </div>
+    </div>
+
+    <div id="tab-style" class="tab-pane" style="display:none;">
+      <div class="btn-grid" id="outfit-grid"></div>
+      <div style="margin-top:10px;display:flex;gap:6px;">
+        <button class="px-btn" id="btn-toggle-house" style="flex:1;">🏠 Toggle House</button>
+        <button class="px-btn" id="btn-toggle-lights" style="flex:1;">💡 String Lights</button>
+      </div>
+    </div>
+
+    <div id="tab-weather" class="tab-pane" style="display:none;">
+      <div class="btn-grid">
+        <button class="px-btn scene-btn" data-scene="auto">Auto</button>
+        <button class="px-btn scene-btn" data-scene="snow">Snow ❄️</button>
+        <button class="px-btn scene-btn" data-scene="rain">Rain 🌧️</button>
+        <button class="px-btn scene-btn" data-scene="storm">Thunder ⛈️</button>
+        <button class="px-btn scene-btn" data-scene="beach">Beach 🏖️</button>
+        <button class="px-btn scene-btn" data-scene="off">Off</button>
+      </div>
+      <div id="weather-info" style="margin-top:8px;font-size:11px;color:#94a3b8;">Checking Alexandria weather...</div>
+    </div>
+
+    <div id="tab-settings" class="tab-pane" style="display:none;">
+      <div class="btn-grid">
+        <button class="px-btn" id="btn-voice">🔊 Voice: ON</button>
+        <button class="px-btn" id="btn-chatty">Chatty: normal</button>
+        <button class="px-btn" id="btn-login">Start at Login: OFF</button>
+        <button class="px-btn" id="btn-quit" style="background:#7f1d1d;">Quit Agamo</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="house-wrap"><canvas id="house-canvas" width="60" height="56"></canvas></div>
+  <div id="agamo-wrap"><canvas id="agamo-canvas" width="48" height="54"></canvas></div>
+
+  <div id="bubble">
+    <div id="bubble-text" dir="auto"></div>
+    <div id="bubble-actions">
+      <button id="btn-yes">YES</button>
+      <button id="btn-no">NO</button>
+    </div>
+  </div>
+
+  <div id="food-tray">
+    <span class="food-item" data-food="🍕">🍕</span>
+    <span class="food-item" data-food="🌯">🌯</span>
+    <span class="food-item" data-food="🥣">🥣</span>
+    <span class="food-item" data-food="🍩">🍩</span>
+    <span class="food-item" data-food="☕">☕</span>
+    <span class="food-item" data-food="🍉">🍉</span>
+    <span class="food-item" data-food="🧆">🧆</span>
+  </div>
+
+  <div id="toast"></div>
+
+  <script src="art.js"></script>
+  <script src="lines.js"></script>
+  <script src="agamo.js"></script>
+  <script src="panel.js"></script>
+  <script src="chat.js"></script>
+  <script src="visitors.js"></script>
+  <script src="window-fx.js"></script>
+</body>
+</html>

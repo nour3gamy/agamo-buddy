@@ -1,0 +1,24 @@
+# المكتبات
+node_modules/
+.pnpm-store/
+
+# ناتج البناء (npm run package)
+dist/
+out/
+
+# ملفات اللوج
+*.log
+npm-debug.log*
+pnpm-debug.log*
+
+# مفاتيح وأسرار
+.env
+.env.*
+!.env.example
+
+# ملفات النظام والمحرر
+Thumbs.db
+Desktop.ini
+.DS_Store
+.vscode/
+.idea/
