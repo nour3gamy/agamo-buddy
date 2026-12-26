@@ -174,7 +174,7 @@
     }
     state.activeScene = resolved;
     if (resolved === 'snow') {
-      bg.innerHTML = '<div class="snow-layer"></div><div class="snow-layer fast"></div>';
+      // التلج بيترسم في window-fx.js
     } else if (resolved === 'rain' || resolved === 'storm') {
       bg.innerHTML = '<div class="rain-layer"></div>';
     }
@@ -298,12 +298,15 @@
     }
     const el = document.elementFromPoint(x, y);
     const interactive = el && el.closest('#agamo-wrap, #house-wrap, #bubble, #panel-tab, #panel, #food-tray, #chat, .visitor');
-    const ignore = !interactive;
+    const ignore = !interactive && !(window.AgamoSnowHit && window.AgamoSnowHit(x, y));
     if (ignore !== hoverLock) {
       hoverLock = ignore;
       window.agamoAPI && window.agamoAPI.send('set-ignore-mouse', ignore);
     }
   }
+
+  window.addEventListener('mousemove', (e) => updateIgnoreMouse(e.clientX, e.clientY));
+  window.addEventListener('contextmenu', (e) => e.preventDefault());
 
   if (window.agamoAPI) {
     window.agamoAPI.on('cursor-pos', ({ x, y }) => {
@@ -391,6 +394,7 @@
       facing: state.facing,
       walk: state.mode === 'walk' || state.mode === 'game',
       walkFrame: state.walkFrame,
+      phase: (state.mode === 'walk' || state.mode === 'game') ? Math.round(state.x * 0.32) / 4 : state.mode === 'dance' ? Math.round(ts / 25) / 4 : 0,
       blink: state.blink,
       talk: state.talk,
       sleep: state.mode === 'sleep',
@@ -399,7 +403,7 @@
       prop: state.mode === 'focus' ? 'laptop' : (state.activeScene === 'rain' || state.activeScene === 'storm' ? 'umbrella' : null)
     };
 
-    const drawKey = JSON.stringify([state.outfit, pose]);
+    const drawKey = JSON.stringify([state.outfit, state.mode, pose]);
     if (drawKey !== state.lastDrawKey) {
       state.lastDrawKey = drawKey;
       window.AgamoArt.drawPerson(ctx, state.outfit, pose, 48, 54);
