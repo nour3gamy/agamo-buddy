@@ -9,7 +9,6 @@ const sendChannels = [
   'chat-focus',
   'wa-send',
   'tg-send',
-  'open-panel-request'
 ];
 
 const receiveChannels = [
