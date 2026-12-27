@@ -7,6 +7,7 @@ for (const k in D) {
   I[k].onload = () => { if (window.AgamoState) window.AgamoState.lastDrawKey = ''; };
   I[k].src = D[k];
 }
+window.AgamoImages = I;
 const cv = document.getElementById('agamo-canvas');
 cv.width = 144; cv.height = 162; // ضعف مقاس العرض علشان الصورة تبقى واضحة
 cv.style.imageRendering = 'auto';
@@ -46,7 +47,34 @@ function drawRig(ctx, pose, s, name) {
   part(parts.legL, 24, 106, step * 0.14, -Math.max(0, step) * 7);
   part(parts.legR, 41, 106, step * 0.14, -Math.max(0, -step) * 7);
   part(parts.body, 32, 106, step * 0.02, bob);
-  const up = pose.armsUp ? 2.3 + Math.sin(t) * 0.35 : 0;
+  if (pose.climb === 'push') { // مايل لقدام وبيزق الكورة بإيديه، وبيدوس برجليه
+    const a = Math.sin(t);
+    part(parts.legL, 24, 106, a * 0.38, -Math.max(0, a) * 8);
+    part(parts.legR, 41, 106, -a * 0.38, -Math.max(0, -a) * 8);
+    ctx.translate(32 * sx, 106 * sy + Math.abs(a) * 3); ctx.rotate(0.24 + a * 0.03); ctx.translate(-32 * sx, -106 * sy);
+    ctx.save(); ctx.translate(16 * sx, 0); part(parts.armL, 13, 70, -1.15 + a * 0.1, 0); ctx.restore();
+    part(parts.body, 32, 106, 0, 0);
+    part(parts.armR, 52, 70, -1.3 - a * 0.1, 0);
+    ctx.restore();
+    return;
+  }
+  if (pose.climb === 'wall' || pose.climb === 'ceil') { // إيد ورا إيد زي القرود
+    ctx.restore(); ctx.save();
+    ctx.translate((ctx.canvas.width - img.width * s) / 2, ctx.canvas.height - img.height * s); ctx.scale(s, s);
+    const a = Math.sin(t), swing = pose.climb === 'ceil' ? a * 0.12 : 0;
+    ctx.translate(32 * sx, 40); ctx.rotate(swing); ctx.translate(-32 * sx, -40);
+    part(parts.legL, 24, 106, a * 0.2, pose.climb === 'wall' ? -Math.max(0, a) * 14 : 0);
+    part(parts.legR, 41, 106, a * 0.2, pose.climb === 'wall' ? -Math.max(0, -a) * 14 : 0);
+    part(parts.body, 32, 106, 0, 0);
+    part(parts.armL, 13, 70, 2.3 + a * 0.6, 0);
+    part(parts.armR, 52, 70, -2.3 + a * 0.6, 0);
+    ctx.fillStyle = '#7dd3fc'; // عرق التعب
+    for (const [x, y] of [[4, 22], [60, 34]]) ctx.fillRect(x * sx, y + (t * 6 % 12), 3, 6);
+    ctx.restore();
+    return;
+  }
+  if (pose.climb === 'build') ctx.translate(0, Math.abs(Math.sin(t)) * 8);
+  const up = pose.armsUp || pose.climb === 'lift' ? 2.3 + Math.sin(t) * 0.35 : 0;
   part(parts.armL, 13, 70, up || -step * 0.25, bob);
   part(parts.armR, 52, 70, -up || -step * 0.25, bob);
   ctx.restore();
@@ -70,7 +98,7 @@ window.AgamoArt.drawPerson = (ctx, outfit, pose = {}) => {
   else if (basic && pose.talk) k = 'talk';
   else if (basic && pose.blink) k = 'blink';
   const rigName = basic ? 'idle' : outfit;
-  if (I[rigName] && (pose.walk || pose.armsUp) && !pose.jump && mode !== 'pushups' && pose.prop !== 'laptop' && I[rigName].width) {
+  if (I[rigName] && (pose.walk || pose.armsUp || pose.climb) && !pose.jump && mode !== 'pushups' && pose.prop !== 'laptop' && I[rigName].width) {
     ctx.save();
     if (pose.facing === -1) { ctx.translate(w, 0); ctx.scale(-1, 1); }
     drawRig(ctx, pose, h / 156, rigName);

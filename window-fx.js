@@ -28,6 +28,7 @@
     const i = Math.max(0, Math.min(pile.length - 1, Math.floor((x - x0) / W)));
     return { pile, i, base, y: base - (pile[i] || 0) };
   }
+  window.AgamoNewBall = (x, y, r) => { const b = { x, y, r, v: 0, a: 0 }; balls.push(b); if (balls.length > 30) balls.shift(); return b; };
   const ballAt = (x, y) => [...balls].reverse().find(b => Math.hypot(x - b.x, y - b.y) <= b.r + 3);
   function onSnow(x, y) {
     const f = surface(x, y);
@@ -89,7 +90,8 @@
       if (b.y >= floor) { b.y = floor; b.v = 0; if (under) b.x += (under.x - b.x) * 0.15; }
     });
     balls.forEach(b => {
-      ctx.fillStyle = '#f4f4f2'; dot(b.x, b.y, b.r);
+      const g = ctx.createRadialGradient(b.x - b.r * 0.35, b.y - b.r * 0.4, 1, b.x, b.y, b.r);
+      g.addColorStop(0, '#fff'); g.addColorStop(1, '#cfd8e6'); ctx.fillStyle = g; dot(b.x, b.y, b.r);
       ctx.fillStyle = '#d5d9df';
       for (let n = 0; n < 3; n++) dot(b.x + Math.cos(b.a + n * 2) * b.r * 0.55, b.y + Math.sin(b.a + n * 2) * b.r * 0.55, 1.2);
     });

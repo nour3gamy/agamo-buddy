@@ -80,6 +80,7 @@
   let typeTimer = null;
   function say(text, duration = 4200, withYesNo = null) {
     clearTimeout(typeTimer);
+    window.AgamoBubbleAnchor = null; // الكلام العادي بتاع Agamo
     bubble.style.display = 'block';
     bubbleText.textContent = '';
     bubbleActions.style.display = withYesNo ? 'flex' : 'none';
@@ -131,9 +132,12 @@
   window.getAgamoLevel = () => ({ num: getLevel(), title: LEVELS[getLevel() - 1] });
 
   function positionBubble() {
-    const rect = wrap.getBoundingClientRect();
-    bubble.style.left = Math.max(12, Math.min(window.innerWidth - 260, rect.left + 10)) + 'px';
-    bubble.style.bottom = (Math.max(0, state.y) + 88) + 'px';
+    const guest = window.AgamoBubbleAnchor?.isConnected ? window.AgamoBubbleAnchor : null;
+    const rect = (guest || wrap).getBoundingClientRect();
+    // في نص الشخصية بالظبط، ومن غير ما تطلع برا الشاشة (4px من الحرف)
+    const w = bubble.offsetWidth;
+    bubble.style.left = Math.max(4, Math.min(window.innerWidth - w - 8, rect.left + rect.width / 2 - w / 2)) + 'px';
+    bubble.style.bottom = Math.min(window.innerHeight - 90, guest ? window.innerHeight - rect.top + 8 : Math.max(0, state.y) + 88) + 'px';
   }
 
   function resolveOutfit() {
@@ -352,7 +356,7 @@
     const f = dt / 16.67;
 
     // Gravity
-    if (!state.dragging && state.y > 0) {
+    if (!state.dragging && state.mode !== 'climb' && state.y > 0) {
       state.vy -= 0.7 * f;
       state.y = Math.max(0, state.y + state.vy * f);
       if (state.y === 0) state.vy = 0;
@@ -403,6 +407,7 @@
       prop: state.mode === 'focus' ? 'laptop' : (state.activeScene === 'rain' || state.activeScene === 'storm' ? 'umbrella' : null)
     };
 
+    if (state.mode === 'climb') Object.assign(pose, { climb: state.climb, walk: state.climb === 'go', phase: Math.round(state.cphase * 20) / 20, hand: state.hand, sweat: state.tired || state.climb === 'build' ? Math.floor(ts / 60) % 16 : null, prop: null });
     const drawKey = JSON.stringify([state.outfit, state.mode, pose]);
     if (drawKey !== state.lastDrawKey) {
       state.lastDrawKey = drawKey;

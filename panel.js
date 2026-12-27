@@ -34,11 +34,18 @@
     const list = window.AgamoLines.slang;
     window.AgamoSay(list[Math.floor(Math.random() * list.length)]);
   };
-  document.getElementById('btn-joke').onclick = () => {
-    const j = window.AgamoLines.jokes[Math.floor(Math.random() * window.AgamoLines.jokes.length)];
-    window.AgamoSay(j[0]);
-    setTimeout(() => window.AgamoSay(j[1]), 2200);
+  // السؤال، وبعد ما تلحق تقراه الإجابة، وتفضل 12 ثانية
+  let jokeTimer, deck = [];
+  window.AgamoJoke = (j) => {
+    if (!j) { // من غير تكرار لحد ما النكت كلها تخلص
+      if (!deck.length) deck = [...window.AgamoLines.jokes].sort(() => Math.random() - 0.5);
+      j = deck.pop();
+    }
+    clearTimeout(jokeTimer);
+    window.AgamoSay(j[0], 8000);
+    jokeTimer = setTimeout(() => window.AgamoSay(j[1], 12000), j[0].length * 26 + 3500);
   };
+  document.getElementById('btn-joke').onclick = () => window.AgamoJoke();
   document.getElementById('btn-dance').onclick = () => window.AgamoSetMode('dance');
   document.getElementById('btn-pushups').onclick = () => window.AgamoSetMode('pushups');
   document.getElementById('btn-sleep').onclick = () => window.AgamoSetMode('sleep');

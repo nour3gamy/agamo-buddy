@@ -27,14 +27,15 @@
     let x = window.innerWidth, phase = 'in', wait = 0, last = performance.now();
     const stop = Math.min(window.innerWidth - 80, Math.max(160, st.x + 90));
     const speed = name === 'delivery' ? 0.25 : 0.09;
-    el.onclick = () => window.AgamoSay(v.line);
+    const speak = () => { window.AgamoSay(v.line); window.AgamoBubbleAnchor = el; };
+    el.onclick = speak;
     function step(ts) {
       const dt = Math.min(50, ts - last); last = ts;
       let flip = true, hop = 0;
       if (phase === 'in') {
         x -= speed * dt;
         if (x <= stop) {
-          phase = 'stay'; window.AgamoSay(v.line);
+          phase = 'stay'; speak();
           if (name === 'delivery') document.getElementById('food-tray').style.display = 'flex';
         }
       } else if (phase === 'stay') {
