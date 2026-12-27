@@ -14,19 +14,6 @@
 
   /* Scene layers */
   #scene-bg { position: fixed; inset: 0; pointer-events: none; z-index: 1; }
-  .snow-layer {
-    position: fixed; inset: -100px 0 0 0; pointer-events: none;
-    background-image: radial-gradient(2px 2px at 20px 30px, #fff, transparent),
-                      radial-gradient(2px 2px at 80px 90px, #fff, transparent),
-                      radial-gradient(2px 2px at 140px 40px, #fff, transparent);
-    background-size: 180px 180px;
-    animation: snowFall 9s linear infinite;
-  }
-  .snow-layer.fast { animation-duration: 5.5s; opacity: 0.7; }
-  @keyframes snowFall {
-    from { transform: translate3d(0, 0, 0); }
-    to { transform: translate3d(30px, 180px, 0); }
-  }
   .rain-layer {
     position: fixed; inset: -120px -40px 0 -40px; pointer-events: none;
     transform: skewX(-9deg);
@@ -223,6 +210,7 @@
   <script src="agamo.js"></script>
   <script src="panel.js"></script>
   <script src="chat.js"></script>
+  <script src="phone.js"></script>
   <script src="climb.js"></script>
   <script src="visitors.js"></script>
   <script src="window-fx.js"></script>

@@ -8,6 +8,10 @@
     "start": "electron .",
     "package": "electron-packager . Agamo --platform=win32 --arch=x64 --icon=assets/icon.ico --out=dist --overwrite"
   },
+  "dependencies": {
+    "@tensorflow-models/coco-ssd": "2.2.3",
+    "@tensorflow/tfjs": "4.22.0"
+  },
   "devDependencies": {
     "electron": "^33.0.0",
     "@electron/packager": "^18.3.0"

@@ -18,22 +18,53 @@ window.AgamoLines = {
     "بلاش نوم في الكود ها",
     "Caught in 4K 👀",
     "Zero bugs today? Doubt it.",
-    "Respect the grind 💪"
+    "Respect the grind 💪",
   ],
   jokes: [
-    ["Why do programmers prefer dark mode?", "Because light attracts bugs! Ba dum tss."],
+    [
+      "Why do programmers prefer dark mode?",
+      "Because light attracts bugs! Ba dum tss.",
+    ],
     ["Why did the JS developer wear glasses?", "Because they couldn't C#."],
-    ["مرة مبرمج دخل مطعم...", "طلب Byte وشوربة!" ],
-    ["How many programmers does it take to change a light bulb?", "None. It's a hardware problem."],
+    ["مرة مبرمج دخل مطعم...", "طلب Byte وشوربة!"],
+    [
+      "How many programmers does it take to change a light bulb?",
+      "None. It's a hardware problem.",
+    ],
     ["ليه الكود زعلان النهارده؟", "عشان عنده Undefined feelings."],
-    ["What's a skeleton's least favorite room?", "The living room!"]
+    ["What's a skeleton's least favorite room?", "The living room!"],
   ],
   questions: [
-    { q: "Wanna dance real quick?", yes: "Let's gooo! 🕺", no: "Aight, staying locked in.", action: "dance" },
-    { q: "Time for 5 push-ups?", yes: "Gym fit ON! 1... 2... 3...", no: "Next hour then.", action: "pushups" },
-    { q: "Coffee game (30s)?", yes: "Catch 'em all! ☕", no: "Maybe later bro.", action: "game" },
-    { q: "Quick nap?", yes: "Zzz... don't wake me.", no: "Stay awake king!", action: "sleep" },
-    { q: "تلبسني تيشيرت الكورة؟", yes: "Fit check! رقم 10 في الملعب.", no: "تمام، خلينا كده.", action: "jersey" }
+    {
+      q: "Wanna dance real quick?",
+      yes: "Let's gooo! 🕺",
+      no: "Aight, staying locked in.",
+      action: "dance",
+    },
+    {
+      q: "Time for 5 push-ups?",
+      yes: "Gym fit ON! 1... 2... 3...",
+      no: "Next hour then.",
+      action: "pushups",
+    },
+    {
+      q: "Coffee game (30s)?",
+      yes: "Catch 'em all! ☕",
+      no: "Maybe later bro.",
+      action: "game",
+    },
+    {
+      q: "Quick nap?",
+      yes: "Zzz... don't wake me.",
+      no: "Stay awake king!",
+      action: "sleep",
+    },
+    {
+      q: "تلبسني تيشيرت الكورة؟",
+      yes: "Fit check! رقم 10 في الملعب.",
+      no: "تمام، خلينا كده.",
+      action: "jersey",
+    },
   ],
   foodReactions: {
     "🍕": "Pizza time! Aura +50",
@@ -42,34 +73,110 @@ window.AgamoLines = {
     "🍩": "Donut fuel!",
     "☕": "Caffeine loaded. Let's code!",
     "🍉": "بطيخ ساقع، قشطة!",
-    "🧆": "فلافل سخنة! Best breakfast."
-  }
+    "🧆": "فلافل سخنة! Best breakfast.",
+  },
 };
 
 // نكت زيادة
 window.AgamoLines.jokes.push(
-  ["مبرمج مراته قالتله: هات عيش، ولو لقيت بيض هات 10", "رجع بـ 10 أرغفة. ما هو لقى بيض 😅"],
+  [
+    "مبرمج مراته قالتله: هات عيش، ولو لقيت بيض هات 10",
+    "رجع بـ 10 أرغفة. ما هو لقى بيض 😅",
+  ],
   ["ليه المبرمج بيتلخبط بين الهالوين والكريسماس؟", "عشان Oct 31 = Dec 25"],
-  ["واحد سأل مبرمج: الكود شغال؟", "قاله: على جهازي آه. قاله: خلاص هنشحن للعميل جهازك"],
+  [
+    "واحد سأل مبرمج: الكود شغال؟",
+    "قاله: على جهازي آه. قاله: خلاص هنشحن للعميل جهازك",
+  ],
   ["ليه الـ Frontend developer قاعد لوحده؟", "عشان مش عارف يعمل center لحياته"],
   ["مرة div حاول يتسنتر", "لسه بيحاول لحد النهارده"],
   ["بتصلح bug واحد...", "يطلعلك 3 قرايبه جايين يعزوا"],
   ["ليه React راح للدكتور؟", "عشان عنده too many re-renders"],
-  ["مبرمج دخل ينام وحط جنبه كوبايتين، واحدة مليانة وواحدة فاضية", "المليانة لو عطش، والفاضية لو معطشش"],
+  [
+    "مبرمج دخل ينام وحط جنبه كوبايتين، واحدة مليانة وواحدة فاضية",
+    "المليانة لو عطش، والفاضية لو معطشش",
+  ],
   ["إيه أكتر كدبة المبرمج بيقولها؟", "دي تعديلة صغيرة، خمس دقايق"],
-  ["ليه المذاكرة زي الـ npm install؟", "بتاخد وقت طويل وفي الآخر فيها warnings"],
+  [
+    "ليه المذاكرة زي الـ npm install؟",
+    "بتاخد وقت طويل وفي الآخر فيها warnings",
+  ],
   ["قال لأمه: أنا شغال على الـ cloud", "قالتله: انزل يابني لحسن تقع"],
   ["واحد بخيل اشترى لابتوب", "مبيضغطش على Space عشان ميخسرش مساحة"],
   ["مرة طماطماية اتأخرت على أصحابها", "قالولها: ما تخلصي يا صلصة"],
   ["ليه النملة مبتدخلش الجامعة؟", "عشان مفيش نملة بتجيب مجموع فيل"],
-  ["واحد راح للدكتور قاله: أنا بنسى كتير", "الدكتور قاله: من إمتى؟ قاله: هو إيه اللي من إمتى؟"],
+  [
+    "واحد راح للدكتور قاله: أنا بنسى كتير",
+    "الدكتور قاله: من إمتى؟ قاله: هو إيه اللي من إمتى؟",
+  ],
   ["ليه السمكة مش بتذاكر؟", "عشان الكتب بتتبل"],
   ["How do you comfort a JavaScript bug?", "You console it."],
-  ["Why did the function break up with the loop?", "It felt like they were going in circles."],
-  ["There are 10 types of people:", "those who understand binary and those who don't."],
+  [
+    "Why did the function break up with the loop?",
+    "It felt like they were going in circles.",
+  ],
+  [
+    "There are 10 types of people:",
+    "those who understand binary and those who don't.",
+  ],
   ["Why was the computer cold?", "It left its Windows open. 🥶"],
   ["I told my code a joke.", "It didn't get it. No reference."],
   ["Why don't keyboards sleep?", "They have two shifts."],
-  ["A SQL query walks into a bar, sees two tables...", "and asks: can I JOIN you?"],
-  ["Why did the git commit go to therapy?", "Too many unresolved conflicts."]
+  [
+    "A SQL query walks into a bar, sees two tables...",
+    "and asks: can I JOIN you?",
+  ],
+  ["Why did the git commit go to therapy?", "Too many unresolved conflicts."],
+);
+
+window.AgamoLines.jokes.push(
+  [
+    "مرة واحد بلدياتنا اشترى موبايل ضد المية",
+    "قعد يعيط عشان مش عارف يشرب من غيره",
+  ],
+  ["واحد بيقول لصاحبه: أنا بطلت أتأخر", "قاله: من إمتى؟ قاله: من بكرة"],
+  ["ليه الطالب دخل الامتحان بسلم؟", "عشان سمع إن الأسئلة مستواها عالي"],
+  [
+    "المدرس: كوّن جملة فيها كلمة سكر",
+    "الطالب: شربت الشاي. المدرس: فين السكر؟ قال: ذاب",
+  ],
+  ["واحد نام وهو بيذاكر", "صحي لقى الكتاب هو اللي ذاكره"],
+  ["ليه القلم زعل من الأستيكة؟", "عشان كل ما يقول حاجة تمسحها"],
+  ["واحد كسلان جداً وقع منه 100 جنيه", "قال: أهي صدقة، مش هوطي"],
+  ["مرة كمبيوتر عطس", "طلع عنده فيروس"],
+  ["ليه المبرمج مبيحبش الخروج؟", "عشان الشمس ملهاش dark mode"],
+  ["ليه الكتاب راح للدكتور؟", "عشان ضهره واجعه"],
+  ["واحد سألوه: بتشتغل إيه؟", "قال: بحوّل القهوة لـ bugs"],
+  [
+    "الأم: ذاكرت؟ الابن: فتحت الكتاب",
+    "الأم: وبعدين؟ الابن: الكتاب فتحني على النوم",
+  ],
+  ["ليه البطارية زعلانة؟", "عشان محدش بيفتكرها غير لما تخلص"],
+  ["واحد ركب تاكسي وقاله: على مهلك", "قاله: متخافش، أنا كمان أول مرة أسوق"],
+  ["واحد اشترى ساعة غالية", "بقى يتأخر على المواعيد بشياكة"],
+  ["ليه الإنترنت قطع؟", "زعل عشان محدش بيسأل عليه غير لما يغيب"],
+  ["مبرمج اتجوز", "أول خناقة قالها: أنا مغيرتش حاجة، كانت شغالة امبارح"],
+  ["ليه الـ CSS حزين؟", "عشان محدش بيسمع كلامه من غير !important"],
+  ["واحد عمل نظام غذائي", "بقى ياكل على نظام: كل ما يشوف أكل ياكله"],
+  ["مرة موزة راحت للدكتور", "قالتله: مش حاسة إني مقشرة كويس"],
+  [
+    "ليه الديك بيأذن الفجر بدري؟",
+    "عشان لما الفراخ تصحى محدش هيسيبله فرصة يتكلم",
+  ],
+  ["واحد قال لصاحبه: معاك فكة 200؟", "قاله: لو معايا 200 مكنتش هبقى صاحبك"],
+  ["قالو معنديش", "وهو عندو جوه😂😂😂😂😂😂😂"],
+  [
+    "طالب كتب في الامتحان: الإجابة في قلبي",
+    "المصحح كتب: والدرجة في قلبي أنا كمان",
+  ],
+  ["واحد بيدور على النضارة وهو لابسها", "لقاها لما قرر يقلعها ينام"],
+  ["Why did the developer go broke?", "Because he used up all his cache."],
+  ["Why was the math book sad?", "It had too many problems."],
+  ["What do you call a sleeping bull?", "A bulldozer."],
+  [
+    "Why did the scarecrow get a promotion?",
+    "He was outstanding in his field.",
+  ],
+  ["Why do bees have sticky hair?", "Because they use honeycombs."],
+  ["I would tell you a UDP joke...", "but you might not get it."],
 );
